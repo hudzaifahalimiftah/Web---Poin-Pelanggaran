@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Poin Santri</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f3f4f6;
+      color: #374151;
+    }
+    header {
+      background: linear-gradient(135deg, #0d9488, #14b8a6);
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+    }
+    .page { display: none; padding: 1rem; }
+    .active { display: block; }
+
+    /* Login */
+    .login-box {
+      max-width: 320px;
+      margin: 4rem auto;
+      padding: 1.5rem;
+      background: #fff;
+      border-radius: 0.8rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .login-box input {
+      width: 100%;
+      padding: .7rem;
+      margin: .4rem 0;
+      border: 1px solid #ccc;
+      border-radius: .5rem;
+      font-size: 1rem;
+    }
+    .login-box button {
+      width: 100%;
+      padding: .8rem;
+      margin-top: 1rem;
+      border: none;
+      border-radius: .5rem;
+      background: #14b8a6;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Card santri */
+    .santri-card {
+      background: #fff;
+      padding: 1rem;
+      margin: .5rem 0;
+      border-radius: .6rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Floating button */
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: #14b8a6;
+      color: white;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+
+    /* Form */
+    .form-box {
+      max-width: 350px;
+      margin: 2rem auto;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: .8rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .form-box input {
+      width: 100%;
+      padding: .7rem;
+      margin: .4rem 0;
+      border: 1px solid #ccc;
+      border-radius: .5rem;
+      font-size: 1rem;
+    }
+    .form-box button {
+      width: 100%;
+      padding: .8rem;
+      margin-top: .8rem;
+      border: none;
+      border-radius: .5rem;
+      background: #14b8a6;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header id="app-header">Login</header>
+
+<!-- Halaman Login -->
+<div id="loginPage" class="page active">
+  <div class="login-box">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Masuk</button>
+  </div>
+</div>
+
+<!-- Halaman Daftar Santri -->
+<div id="santriPage" class="page">
+  <div id="santriList"></div>
+  <div class="fab" onclick="showAddSantri()">+</div>
+</div>
+
+<!-- Halaman Tambah Santri -->
+<div id="addSantriPage" class="page">
+  <div class="form-box">
+    <h2>Tambah Santri</h2>
+    <input type="text" id="santriName" placeholder="Nama Santri">
+    <button onclick="addSantri()">Simpan</button>
+  </div>
+</div>
+
+<!-- Halaman Tambah Poin -->
+<div id="poinPage" class="page">
+  <div class="form-box">
+    <h2 id="santriDetailName">Tambah Poin</h2>
+    <input type="number" id="poinInput" placeholder="Jumlah poin">
+    <button onclick="tambahPoin()">Tambah Poin</button>
+    <button onclick="kurangiPoin()">Kurangi Poin</button>
+  </div>
+</div>
+
+<script>
+  let santri = JSON.parse(localStorage.getItem("santri")) || [];
+  let selectedSantri = null;
+
+  function showPage(pageId, title) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    document.getElementById("app-header").innerText = title;
+  }
+
+  // Login
+  function login() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    if (user === "admin" && pass === "1234") {
+      showPage("santriPage", "Daftar Santri");
+      renderSantri();
+    } else {
+      alert("Username atau password salah!");
+    }
+  }
+
+  // Render list santri
+  function renderSantri() {
+    const list = document.getElementById("santriList");
+    list.innerHTML = "";
+    santri.forEach((s, i) => {
+      const card = document.createElement("div");
+      card.className = "santri-card";
+      card.innerHTML = `<span>${s.nama}</span><span>Poin: ${s.poin}</span>`;
+      card.onclick = () => { 
+        selectedSantri = i; 
+        showPage("poinPage", "Tambah Poin"); 
+        document.getElementById("santriDetailName").innerText = "Tambah Poin - " + s.nama; 
+      };
+      list.appendChild(card);
+    });
+    localStorage.setItem("santri", JSON.stringify(santri));
+  }
+
+  // Tambah santri
+  function showAddSantri() { showPage("addSantriPage", "Tambah Santri"); }
+  function addSantri() {
+    const name = document.getElementById("santriName").value;
+    if (!name) return alert("Nama tidak boleh kosong");
+    santri.push({ nama: name, poin: 0 });
+    localStorage.setItem("santri", JSON.stringify(santri));
+    document.getElementById("santriName").value = "";
+    showPage("santriPage", "Daftar Santri");
+    renderSantri();
+  }
+
+  // Tambah poin
+  function tambahPoin() {
+    const poin = parseInt(document.getElementById("poinInput").value);
+    if (isNaN(poin)) return alert("Masukkan angka");
+    santri[selectedSantri].poin += poin;
+    localStorage.setItem("santri", JSON.stringify(santri));
+    document.getElementById("poinInput").value = "";
+    showPage("santriPage", "Daftar Santri");
+    renderSantri();
+  }
+
+  function kurangiPoin() {
+    const poin = parseInt(document.getElementById("poinInput").value);
+    if (isNaN(poin)) return alert("Masukkan angka");
+    santri[selectedSantri].poin -= poin;
+    localStorage.setItem("santri", JSON.stringify(santri));
+    document.getElementById("poinInput").value = "";
+    showPage("santriPage", "Daftar Santri");
+    renderSantri();
+  }
+</script>
+
+</body>
+</html>
